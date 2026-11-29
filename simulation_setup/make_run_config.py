@@ -97,6 +97,11 @@ def main():
             set_param(m, 'activate', 'false', changes, name)
     net = module(root, 'eqasim:networkCalibration')
     if net is not None:
+        # A non-empty 'objective' overrides the children's activate flags. With the
+        # parent switched off nothing is installed anyway; clearing it keeps the
+        # written config unambiguous.
+        set_param(net, 'objective', '', changes, 'eqasim:networkCalibration')
+        set_param(net, 'calibrate', '', changes, 'eqasim:networkCalibration')
         for ps in net.iter('parameterset'):
             if ps.get('type') in CALIBRATION_PARAMETERSETS:
                 set_param(ps, 'activate', 'false', changes, f'networkCalibration/{ps.get("type")}')
