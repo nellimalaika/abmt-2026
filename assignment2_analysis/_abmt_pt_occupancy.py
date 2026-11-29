@@ -236,15 +236,19 @@ def departure_tables(deps, routes, stops, geometry, changes, vehicles, sample_si
         crow = np.array([s['crow_m'] for s in segs]) / 1000.
         net = np.array([s['length_m'] for s in segs]) / 1000.
         inside = np.array([s['inside'] for s in segs], dtype=bool)
-        run_s = (r['stops'][-1][1] or 0.) if n > 1 else 0.
-        window = core.window(d.dep_time_s)
+        # Some routes start with a non-zero offset at their first stop: run time
+        # and time window refer to the actual first-stop departure.
+        first_offset = r['stops'][0][2] or 0.
+        run_s = max(0., (r['stops'][-1][1] or 0.) - first_offset) if n > 1 else 0.
+        start_s = d.dep_time_s + first_offset if d.dep_time_s is not None else None
+        window = core.window(start_s)
         dep_rows.append({
             'departure_id': d.departure_id, 'route_id': d.route_id, 'line_id': d.line_id,
             'line_name': d.line_name, 'mode': d.mode, 'direction': d.direction,
-            'dep_time_s': d.dep_time_s, 'time_window': window,
+            'dep_time_s': d.dep_time_s, 'first_stop_departure_s': start_s, 'time_window': window,
             'vehicle_type': vtype, 'seats': seats, 'capacity_total': total_cap,
             'n_stops': n, 'stops_inside': sum(1 for s, _, _ in r['stops'] if stops[s]['inside']),
-            'run_time_h': run_s / 3600.,
+            'run_time_h': run_s / 3600.,  # last arrival minus first departure offset
             'vkm_crow': float(crow.sum()), 'vkm_net': float(net.sum()),
             'vkm_crow_inside': float(crow[inside].sum()),
             'boardings_sample': float(b.sum()), 'alightings_sample': float(a.sum()),

@@ -83,6 +83,14 @@ class OccupancyTests(unittest.TestCase):
         self.assertAlmostEqual(s.loc['2', 'zero_boarding_share_observed'], .5)
         self.assertAlmostEqual(s.loc['2', 'zero_boarding_share_poisson'], np.exp(-.5))
 
+    def test_first_stop_offset_excluded_from_run_time(self):
+        routes = dict(self.routes)
+        routes['r2.R'] = {**routes['r2.R'], 'stops': [('X', 0., 900.), ('Y', 1500., 0.)]}
+        dep, _ = occ.departure_tables(self.deps, routes, self.stops, self.geo, self.changes, {}, 0.1)
+        d2 = dep.set_index('departure_id').loc['d2']
+        self.assertAlmostEqual(d2.run_time_h, 600 / 3600.)
+        self.assertAlmostEqual(d2.first_stop_departure_s, 8 * 3600. + 900.)
+
     def test_peak_section_support_rule(self):
         pairs, peak = occ.peak_section(self.seg, ['line_name'], 0.1, min_departures=2)
         self.assertEqual(list(peak.line_name), ['2'])
