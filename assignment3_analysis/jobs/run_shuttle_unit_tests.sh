@@ -12,4 +12,4 @@ java -cp "$CP" org.junit.runner.JUnitCore $P.TestShuttlePredictor $P.TestAgentCl
   $P.TestRunAdaptConfigForShuttle $P.TestShuttleMainModeIdentifier $P.TestShuttleDiagnostics \
   $P.TestShuttleFeederUtilityEstimator $P.TestShuttleFares $P.TestWaitRuleConstraint $P.TestShuttleServices \
   $P.TestWholeTicket $P.TestShuttleSubstituteTrip $P.TestTripCacheByDepartureTime \
-  $P.TestWaitRuleLeakCheck
+  $P.TestWaitRuleLeakCheck $P.TestShuttleSharingMetricsTracker

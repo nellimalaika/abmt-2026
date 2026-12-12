@@ -29,7 +29,9 @@ the standard deviation over those iterations, and the value of the last iteratio
   module counts); waits above the maximum = rides x that share.
 - ride: mean in-vehicle time and distance per ride.
 - vehicle-km (all driving), empty share (empty km / vehicle-km), passenger-km per vehicle-km, pooled share
-  (rides that share the vehicle with another passenger).
+  (rides that share the vehicle with another passenger). In the combined runs of 12 December the DRT module
+  wrote the pooling of both shuttles into each mode's drt_sharing_metrics file (identical files, nTotal = the
+  rides of both); the script detects this and then gives the pooled share of all shuttles together only.
 - vehicle-hours in service = the fleet's totalServiceDuration (every vehicle for its full service hours,
   busy or idle); service hours per vehicle = vehicle-hours / vehicles.
 - rides per vehicle-hour = rides / vehicle-hours; rides per vehicle-day = rides / vehicles, with the service
@@ -126,6 +128,7 @@ DRT_MEASURES = [
     ("empty share of vehicle-km", "empty_share", "share"),
     ("passenger-km per vehicle-km", "pkm_per_vkm", "ratio"),
     ("pooled share of rides", "pooled_share", "share"),
+    ("pooled share of rides, all shuttles together (not split by mode)", "pooled_share_all_shuttles", "share"),
     ("vehicle-hours in service", "vehicle_hours", "per day"),
     ("service hours per vehicle", "service_hours_per_vehicle", "h"),
     ("rides per vehicle-hour", "rides_per_vehicle_hour", "ratio"),
@@ -159,6 +162,30 @@ def substitutes_by_iteration(substitutes, service, iterations):
                          **{f"substitutes_{o}": t[o].to_numpy() for o in SUBSTITUTE_OUTCOMES}})
 
 
+_SPLIT = {}
+
+
+def sharing_split_by_mode(run_dir):
+    """False if the run has drt_sharing_metrics files for two or more DRT modes with identical content: the
+    combined runs of 12 December wrote the pooling of both shuttles into each mode's file (nTotal = the
+    rides of both services), so no per-service pooled share can be read from them."""
+    if run_dir not in _SPLIT:
+        import glob
+        contents = []
+        for path in sorted(glob.glob(os.path.join(run_dir, "drt_sharing_metrics_*.csv"))):
+            with open(path, "rb") as f:
+                contents.append(f.read())
+        _SPLIT[run_dir] = not (len(contents) > 1 and all(c == contents[0] for c in contents))
+        if not _SPLIT[run_dir]:
+            print(f"note: {run_name(run_dir)}: the drt_sharing_metrics files of all shuttles are identical; pooled "
+                  "share given for all shuttles together, not per service")
+    return _SPLIT[run_dir]
+
+
+def run_name(path):
+    return cm.run_name(path)
+
+
 def drt_iterations(run_dir, service, residents, substitutes=None):
     """Per-iteration shuttle statistics of one service, or None if the run has no DRT files for its mode.
     substitutes: the run's shuttle_substitutes.csv (adds the rejections by outcome) or None."""
@@ -170,6 +197,7 @@ def drt_iterations(run_dir, service, residents, substitutes=None):
     share = cm.drt_file(run_dir, "drt_sharing_metrics_{mode}.csv", service.drt_mode)
     if share is not None:
         t = t.merge(share[["iteration", "poolingRate"]], on="iteration", how="left")
+    pooled_split = sharing_split_by_mode(run_dir)
     out = pd.DataFrame({"iteration": t.iteration})
     out["requests"] = t.rides + t.rejections
     out["rides"] = t.rides
@@ -193,7 +221,11 @@ def drt_iterations(run_dir, service, residents, substitutes=None):
     out["vehicle_km"] = t.totalDistance / 1000.0
     out["empty_share"] = t.totalEmptyDistance / t.totalDistance.where(t.totalDistance > 0)
     out["pkm_per_vkm"] = t.totalPassengerDistanceTraveled / t.totalDistance.where(t.totalDistance > 0)
-    out["pooled_share"] = t.poolingRate if "poolingRate" in t else np.nan
+    if pooled_split:
+        out["pooled_share"] = t.poolingRate if "poolingRate" in t else np.nan
+    else:   # the DRT module wrote both shuttles' pooling into each mode's file: no per-service value
+        out["pooled_share"] = np.nan
+        out["pooled_share_all_shuttles"] = t.poolingRate
     out["vehicle_hours"] = t.totalServiceDuration / 3600.0
     out["service_hours_per_vehicle"] = out.vehicle_hours / t.vehicles
     out["rides_per_vehicle_hour"] = t.rides / out.vehicle_hours.where(out.vehicle_hours > 0)

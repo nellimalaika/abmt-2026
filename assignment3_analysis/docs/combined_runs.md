@@ -4,7 +4,10 @@ ABMT 2026, group 1. Written 12 December 2026 (night), as stage 1 of the implemen
 [consolidation_nelli_hatim.md](consolidation_nelli_hatim.md). It implements decisions 1–6 there and
 prepares the runs for decisions 7–8.
 
-**State (12 December, afternoon): committed and pushed, nothing built on Piora or submitted.** All
+**State (12 December, 18:45): first batch done, collected and analysed** (jobs 103801-103807; outputs in
+`scenario_inputs/runs/comb_*`; analysis in `combined/results_first_batch.md`). **Second batch at the shared
+constant −2.25 ready** (3 runs, jar `438f7c3` with the pooled share per shuttle, built on Piora; dry run on
+Piora passed at 20:59); Hatim submits it. All
 decisions of the second question round are built and tested locally (70 unit tests, smoke test with
 both runs). Java code: fork `Hatim1709/abmt2026-projectcode`, branch `shuttle`, commit `b15646e` (on
 top of `c2dbac9`). Scripts and documents: team repository, branch `assignment3` (on top of Nelli's
@@ -26,6 +29,7 @@ All in `switzerland/src/main/java/org/eqasim/switzerland/ch_cmdp/` of the fork.
 | `SwitzerlandConfigurator.java` | Registers the waiting rule | 3 |
 | `mode_choice/SwissModeChoiceModule.java` (course code) | Zone registry and SBB distance table loaded once per run instead of once per route predictor (`@Singleton`; both are only read after loading, so no result changes). Without it the two-service smoke test ran out of memory. | – |
 | `shuttle/ShuttlePassengerEngine.java`, `ShuttleSubstituteTrip.java`, `ShuttleSubstitutes.java` (new, 12 Dec) | A rejected request no longer aborts the agent: the rest of the trip is routed again from the pickup stop (PT router, walking where nothing is better) and the day goes on; counts per iteration in `shuttle_substitutes.csv` | 12 Dec: 1b, 1c |
+| `shuttle/ShuttleSharingMetricsTracker.java` (new, 12 Dec evening, commit `438f7c3`), `ShuttleModule` | Pooled share per shuttle: DRT's sharing tracker counted every DRT mode's events, so both `drt_sharing_metrics_<mode>.csv` of the first batch held the rides of both shuttles; each shuttle mode now gets a tracker that counts only its own events. The combined pooled share was right (distinct vehicle ids); simulation unchanged | first batch, item 9.1 |
 | `shuttle/WaitRuleLeakCheck.java` (new, 12 Dec), `WaitRuleConfigGroup` (`fixBypassingPlans`), `WaitRuleModule` | Before every mobsim: selected plans breaking the waiting rule (kept from iteration 0 or from ReRoute) go through the mode choice once, from iteration 1 on; counts in `wait_rule_check.csv` | 12 Dec: 5 |
 
 Outside `switzerland/` (12 December):
@@ -86,7 +90,10 @@ cannot see whether the simulated vehicle is missed or full (see the leak noted u
 
 ## Tests
 
-- Unit tests: 70, all passing (`bash jobs/run_shuttle_unit_tests.sh`). New on 12 December:
+- Unit tests: 73, all passing (`bash jobs/run_shuttle_unit_tests.sh`); the evening's
+  `TestShuttleSharingMetricsTracker` (own rides only, DRT's tracker mixes modes, reset per iteration) added
+  three. The combined smoke test now also checks that each shuttle's sharing file counts that shuttle's
+  rides (smoke run 12 December evening: 39 and 52, simulation otherwise identical). New on 12 December:
   `TestShuttleSubstituteTrip` (substitute by PT from the pickup stop, walk when PT routing fails, plan
   unchanged without any route, feeder egress keeps its train part, counts file, eqasim's feeder analysis
   with a rejection), `TestTripCacheByDepartureTime` and `TestWaitRuleLeakCheck` (iteration 0 counted only,
@@ -123,18 +130,39 @@ cannot see whether the simulated vehicle is missed or full (see the leak noted u
 ## Before the first combined run (needs Hatim)
 
 1. Done 12 December: the fork is pushed (`b15646e`, 15 files changed and 18 new since `c2dbac9`).
-2. Build the jar on Piora from `b15646e` (`git pull` on branch `shuttle`, then the build in
-   `piora_env.sh`) and set `JAR` there to `~/abmt/jars/switzerland-b15646e.jar` (the jar of `c2dbac9`
-   has none of the combined code).
-3. Copy `jobs/piora/` and `results/combined_inputs/` to Piora (`~/abmt/jobs`, `~/abmt/combined_inputs`).
+2. Done 12 December: jar built on Piora from `b15646e` (`~/abmt/jars/switzerland-b15646e.jar`, 24 s);
+   `JAR` in `piora_env.sh` points to it, so the older job scripts use it too (without `--services` it
+   writes the old single service). Its shuttle classes match the locally tested build except for the
+   compiler's lambda numbering; `CachedTripEstimator` is byte-identical.
+3. Done 12 December: `jobs/piora/` and `results/combined_inputs/` copied to Piora (`~/abmt/jobs`,
+   `~/abmt/combined_inputs`), checked by checksum. The three changed scripts on Piora only lacked
+   additions (event summary, new count files, docstring). Fixed on the way: a dry run left its configs in
+   `$SCENARIO`, so the real call refused them; a dry run now moves them to `$SCENARIO/dry_run`.
    `combined_inputs` now holds the Le Locle fleets of 1-6, 8 and 10 vehicles (`lelocle/`), the vehicles
    by line class and the fixed network (`transit_vehicles_by_line.xml.gz`, `network_artificial_fixed.xml.gz`).
    Le Locle's stops, rail platforms and timetable come from Nelli's package, already at
    `~/abmt/le_locle/inputs`.
-4. `DRY_RUN=1 bash combined_runs.sh`, check the printed configs (fleets, constants, timetable, waiting
-   rule, vehicles and network files), then submit (Hatim's own three confirmations for jobs under his
-   account).
-5. Nelli's agreement to decisions 2, 5 and 6 (consolidation numbering) is still open.
+4. Done 12 December, 13:35: `DRY_RUN=1 bash combined_runs.sh` on Piora wrote the 7 configs (now in
+   `~/abmt/Neuchatel_10pct/dry_run`, none left in the way). Reference: original timetable, no shuttle;
+   combined runs: Le Locle timetable without the 72 runs of line 342, fleets and constants as planned
+   (`c-2.4` with 1/2, 2/3, 3/4, 4/6 vehicles, `c-1.7` and `c-3.2` with 3/6); all: waiting rule 60/60
+   with `fixBypassingPlans=true`, sample size 1.0, `combined/` vehicles and network. Every input of
+   ours the configs name exists in the scenario. The two new inputs were built from the same originals
+   the base config uses (`neuchatel_network.xml.gz`, `neuchatel_transit_vehicles.xml.gz`: same
+   checksums on Piora and in `scenario_inputs`). Jobs alternate piora7/piora8.
+5. Done 12 December, about 13:45: Hatim submitted on Piora (`cd ~/abmt/jobs && bash combined_runs.sh`):
+   jobs 103801 `comb_ref`, 103802-103805 `comb_c-2.4_e1_l2` … `e4_l6`, 103806 `comb_c-1.7_e3_l6`, 103807
+   `comb_c-3.2_e3_l6`, alternating piora7/piora8, all running in parallel; logs `~/abmt/jobs/comb_*_1038*.log`. Afterwards
+   `bash collect_outputs.sh comb_ref comb_c-2.4_e1_l2 comb_c-2.4_e2_l3 comb_c-2.4_e3_l4 comb_c-2.4_e4_l6
+   comb_c-1.7_e3_l6 comb_c-3.2_e3_l6`.
+   Start checked (13:53, from the job logs, counts only): all 7 past iteration 0 in about 6 min, no
+   exception; the shuttle engine is loaded for both modes in the 6 combined runs; fares as in the smoke
+   test (0 stops added). Iteration 0 runs the baseline plans: no shuttle request yet; 662 of 281,600
+   plans (686 trips) break the waiting rule, as expected only counted. Reference, iteration 1: 548 plans
+   break it after replanning, all sent to the mode choice, 501 fixed, 47 still breaking, none without a
+   feasible choice. The 47 are 0.02% of the plans; whether they persist shows in `wait_rule_check.csv`
+   (in the smoke test every plan was fixed).
+6. Nelli's agreement to decisions 2, 5 and 6 (consolidation numbering) is still open.
 
 ### Open before submitting (from the side sessions, 12 December): state
 
@@ -149,6 +177,77 @@ cannot see whether the simulated vehicle is missed or full (see the leak noted u
 - **Still open for Hatim (from `combined_inputs_vehicles_network.md`, section 4):** keep the rule "widen
   forward" for the problem segments (applied; capping at 100 km/h gives the same result), and report
   line 381 `16.H`/`18.H` (6 runs a day, up to 6 min late at inner stops) as a model limit.
+
+## Second batch: shared constant −2.25 (planned 12 December, evening)
+
+**Decision (Hatim, 12 December):** one shared constant for both shuttles, **−2.25**, as agreed in
+decisions 2 and 7 of the consolidation: recalibrated on Entre-deux-Lacs' target of about 10 requests a
+day per 1,000 residents (the first batch puts it at −2.25 for 8,650 residents), Le Locle checked against
+Mokumflex. Expected at −2.25: Entre-deux-Lacs about 86 requests a day (10 per 1,000), Le Locle about 67,
+about 0.24 of the former line-342 boardings against Mokumflex's 0.20. Mokumflex is a single case, so
+0.24 is read as consistent; separate constants (−2.25 and −2.4) were the alternative.
+
+**Runs** (basis: [results_first_batch.md](../combined/results_first_batch.md)):
+
+| Run | Entre-deux-Lacs vehicles | Le Locle vehicles | Why |
+|---|---|---|---|
+| `comb_c-2.25_e2_l1` | 2 | 1 | EDL: 2 rejected 4.3% at 75 requests a day; LL: 1 vehicle never run |
+| `comb_c-2.25_e3_l2` | 3 | 2 | the expected choice in both areas |
+| `comb_c-2.25_e4_l3` | 4 | 3 | upper end in both areas |
+
+The two services do not interact and the mode choice does not see the fleet, so each run carries one
+fleet per area (decision 8). The reference stays `comb_ref`: it has no shuttle, so the constant does not
+change it. The fleet that rejects at most about 4% at −2.25 is the main run's fleet; its run is the main
+run.
+
+**Jar:** `switzerland-438f7c3.jar` (built on Piora 12 December, 18:41; `JAR` in `piora_env.sh`): the
+first batch's code plus the pooled share per shuttle (decided by Hatim before this batch).
+
+Call on Piora (after the dry run): `cd ~/abmt/jobs && bash combined_runs.sh 60 "c-2.25:2:1 c-2.25:3:2
+c-2.25:4:3"`, afterwards `bash collect_outputs.sh comb_c-2.25_e2_l1 comb_c-2.25_e3_l2 comb_c-2.25_e4_l3`.
+Local dry run (stand-in scenario, 12 December): 3 configs, constant −2.25 for both services, fleets as in
+the table. The script needs no change.
+
+Dry run on Piora (12 December, 20:59, `DRY_RUN=1`, jar `438f7c3`): exit 0, nothing submitted, queue empty;
+no run folder or config of this batch existed before. The 3 configs (in `$SCENARIO/dry_run`) have constant
+−2.25 for both services and fleets EDL 2/3/4, LL 1/2/3; every input they name exists. Compared with the first
+batch's `comb_c-2.4_e2_l3` config, only the Le Locle fleet and the two shuttle constants differ. The configs
+keep the base config's `lastIteration` 140; the job script sets 60 (`--config:controller.lastIteration`), as
+in the first batch, whose output config says 60. Would submit: e2_l1 and e4_l3 on piora7, e3_l2 on piora8,
+20 CPUs and 100 GB each.
+
+## First combined batch (12 December, 13:45-16:07)
+
+All 7 jobs COMPLETED (exit 0), 60 iterations, no exception in any log: reference 1 h 48 min, combined
+runs 2 h 08 min to 2 h 19 min, all in parallel on piora7/piora8. Collected with `collect_outputs.sh`
+and copied to `scenario_inputs/runs/<run>` (109-110 MB each, checksums identical to Piora): 21 files for
+the reference, 44 for the combined runs (43 for `comb_c-3.2_e3_l6`: no Le Locle rejection, so no
+rejections-per-time-bin file). First checks from the count files (counts only; the analysis follows):
+
+| Run | Entre-deux-Lacs rides / rejections | Le Locle rides / rejections | Substitutes (pt / walk / aborted) |
+|---|---|---|---|
+| `comb_c-2.4_e1_l2` | 52 / 24 | 58 / 1 | 14 / 11 / 0 |
+| `comb_c-2.4_e2_l3` | 70 / 4 | 56 / 1 | 4 / 1 / 0 |
+| `comb_c-2.4_e3_l4` | 77 / 2 | 54 / 1 | 2 / 1 / 0 |
+| `comb_c-2.4_e4_l6` | 75 / 2 | 57 / 1 | 2 / 1 / 0 |
+| `comb_c-1.7_e3_l6` | 146 / 3 | 116 / 1 | 3 / 1 / 0 |
+| `comb_c-3.2_e3_l6` | 32 / 3 | 29 / 0 | 1 / 2 / 0 |
+
+Last iteration (60), from `drt_customer_stats_*`, `shuttle_substitutes.csv` and `event_summary.csv`.
+
+- **Rejections no longer abort anyone.** Every rejection became a substitute trip; no shuttle-mode
+  abort before the end of the day. Aborts at hour 30 (agents still travelling when the day ends):
+  2,589-2,614 per combined run, 2,611 in the reference.
+- **Waiting rule:** 662 of 281,600 plans broke it in iteration 0 (baseline plans, only counted). From
+  iteration 2 on the same **47 plans** keep breaking it in every run, the reference included: mode
+  choice runs on them each iteration, reports a feasible choice, and the plan still breaks the rule. So
+  the constraint inside mode choice and the check on the finished plan judge these trips differently
+  (likely the departure time used). Compliance on planned routes: 99.98% of plans. Open: find the cause.
+- **Iteration time:** replanning 26 s per iteration in the combined runs (old shuttle runs 82 s), 9 s
+  in the reference (old 23 s); mobsim unchanged (85-96 s). The cache by departure time costs nothing
+  visible; the drop most likely comes from loading the zone registry and SBB table once (`@Singleton`).
+- Le Locle has exactly 1 rejection, between 13:00 and 14:00, in every run except `comb_c-3.2_e3_l6`
+  (none). Entre-deux-Lacs at -2.4 rejects 32% of requests with 1 vehicle and 3-5% with 2-4.
 
 ## Smoke test result (12 December)
 

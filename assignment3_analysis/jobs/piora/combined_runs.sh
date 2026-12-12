@@ -4,7 +4,9 @@
 # run_simulation.sbatch, or with DRY_RUN=1 only writes and shows them.
 #
 #   bash combined_runs.sh [last iteration, default 60] [runs, default see RUNS below]
-#   DRY_RUN=1 bash combined_runs.sh                   configs and the sbatch lines, nothing submitted
+#   DRY_RUN=1 bash combined_runs.sh                   configs and the sbatch lines, nothing submitted; the
+#                                                     configs go to $SCENARIO/dry_run to be read, so the real
+#                                                     call afterwards can write them again
 #   bash combined_runs.sh 60 "ref c-2.4:2:4"          only the reference and one combined run
 #
 # Runs, each "c<constant>:<Entre-deux-Lacs vehicles>:<Le Locle vehicles>" or "ref":
@@ -128,11 +130,14 @@ for i in "${!NAMES[@]}"; do
           run_simulation.sbatch "$config" "$name" "$LAST" 1.0)
   if [ "$DRY_RUN" = 1 ]; then
     echo "  dry run, would submit: JAVA_MEM=90g ${submit[*]}"
+    # Keep it to read, out of the way of the real call (which never overwrites a config)
+    mkdir -p "$SCENARIO/dry_run" && mv -f "$SCENARIO/$config" "$SCENARIO/dry_run/$config"
   else
     JAVA_MEM=90g "${submit[@]}"
   fi
 done
 
 cd "$JOBS_DIR"
+[ "$DRY_RUN" = 1 ] && echo "Dry run: configs in $SCENARIO/dry_run, nothing submitted; the real call writes them again"
 [ "$DRY_RUN" = 1 ] || squeue -u "$USER"
 echo "Afterwards: bash collect_outputs.sh ${NAMES[*]}"

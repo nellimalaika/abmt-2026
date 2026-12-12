@@ -24,9 +24,14 @@ export JAVA_HOME=/home/hatim1709/opt/jdk-21.0.13.1+2
 export MAVEN_HOME=/home/hatim1709/opt/apache-maven-3.10.2
 export PATH="$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH"
 
-JAR=/home/hatim1709/abmt/jars/switzerland-c2dbac9.jar    # built 10 Dec 2026 from commit c2dbac9 (station wait,
-                                                         # transfer, --shuttle-constant, DRT threads fixed at 8).
-                                                         # Main runs f2-f8 used b2fb8a3; before that ab326a9
+JAR=/home/hatim1709/abmt/jars/switzerland-438f7c3.jar    # built 12 Dec 2026 from commit 438f7c3: pooled share per
+                                                         # shuttle (sharing tracker per DRT mode), else as b15646e.
+                                                         # First combined batch used b15646e (combined runs: two
+                                                         # services, zone fares, waiting rule and its check,
+                                                         # substitute trip after a rejection, DMC cache by time).
+                                                         # Before: c2dbac9 (station wait, transfer, constant
+                                                         # option, DRT threads 8); main runs f2-f8 used b2fb8a3,
+                                                         # before that ab326a9
 SCENARIO=/home/hatim1709/abmt/Neuchatel_10pct            # course scenario (see above), copied 9 Dec 2026
 BASELINE_OUTPUT=/home/hatim1709/abmt/baseline_output     # the baseline's three output files (see above)
 SHUTTLE_INPUTS=/home/hatim1709/abmt/shuttle_inputs       # copy of results/shuttle_inputs from the team repo, 9 Dec

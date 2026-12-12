@@ -99,6 +99,14 @@ for mode in shuttle_edl shuttle_lelocle; do
 done
 grep -q 'Shuttle fares for edl' combined.log && grep -q 'Shuttle fares for lelocle' combined.log \
   || { echo "fares not built for both services"; exit 1; }
+# Pooled share per shuttle (12 December): each shuttle's sharing file counts its own rides only (DRT's tracker
+# counted both shuttles in each file). Last iteration: nTotal (sharing file) = rides (customer stats).
+for mode in shuttle_edl shuttle_lelocle; do
+  total=$(tail -n 1 "output_combined/drt_sharing_metrics_$mode.csv" | awk -F';' '{printf "%d", $6}')
+  rides=$(tail -n 1 "output_combined/drt_customer_stats_$mode.csv" | awk -F';' '{print $3}')
+  echo "$mode pooling file, last iteration: $(tail -n 1 "output_combined/drt_sharing_metrics_$mode.csv") (rides $rides)"
+  [ "$total" = "$rides" ] || { echo "$mode: sharing file counts $total rides, customer stats $rides"; exit 1; }
+done
 # Rejected travellers go on with a substitute trip (decisions 1b, 1c): in the last iteration every rejection is
 # a substitute trip, or an abort counted as "aborted" (no route); no other shuttle abort before the end of the day
 echo "substitute trips per iteration (shuttle_substitutes.csv):"; cat output_combined/shuttle_substitutes.csv

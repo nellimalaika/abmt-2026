@@ -111,6 +111,9 @@ over iterations 41–60 with the standard deviation over those iterations, and t
   busy or idle. Rides per vehicle-hour = rides / vehicle-hours. Rides per vehicle-day = rides / vehicles,
   with the service hours per vehicle beside it (19.5 h in Entre-deux-Lacs, 6.25 h in Le Locle).
 - Empty share = empty km / vehicle-km. Pooled share = rides that share the vehicle with another passenger.
+  In the combined runs of 12 December both `drt_sharing_metrics_*.csv` files are identical and count the
+  rides of both shuttles; `measures.py` detects this, leaves the per-service pooled share empty and gives
+  it for all shuttles together (row "pooled share of rides, all shuttles together").
 - **Requests a day per 1,000 residents** (decision 8 of 12 December). One rule for both areas: model
   residents (the baseline 10% sample × 10, first activity of the day at home inside the canton) whose
   home is within the service's walking distance of a stop, in a straight line.
