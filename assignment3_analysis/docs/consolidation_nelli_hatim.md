@@ -244,8 +244,9 @@ committed; the next steps (commit, jar, Piora) need Hatim's OK. See "Decisions o
 
 Recalibration and fleet series run in one batch, since the mode choice does not see the fleet: the
 series shows directly whether −2.4 still meets the target, and the flank runs give the correction if
-not. The team repository's pull (7 commits) waits for Hatim: the local `README.md` has an uncommitted
-change and the remote changed `README.md` too.
+not. The team repository's 7 new commits on `main` (Nelli) are now the base of branch `assignment3`
+(12 December), which holds `assignment3_analysis/` and a short Assignment 3 section in Nelli's new
+`README.md`; merging it into `main` is still open.
 
 ## Evidence for Le Locle's service promise (research, 11 December)
 

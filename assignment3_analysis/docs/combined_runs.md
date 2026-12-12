@@ -4,11 +4,11 @@ ABMT 2026, group 1. Written 12 December 2026 (night), as stage 1 of the implemen
 [consolidation_nelli_hatim.md](consolidation_nelli_hatim.md). It implements decisions 1–6 there and
 prepares the runs for decisions 7–8.
 
-**State (12 December, afternoon): nothing is committed, pushed or submitted.** All decisions of the
-second question round are built and tested locally (70 unit tests, smoke test with both runs). The Java changes are in the local clone of the
-fork (`abmt2026-projectcode`, branch `shuttle`, on top of `c2dbac9`); the scripts are in the local
-clone of the team repository. Hatim reviews them and gives the OK for each commit and push, and for
-every Piora step.
+**State (12 December, afternoon): committed and pushed, nothing built on Piora or submitted.** All
+decisions of the second question round are built and tested locally (70 unit tests, smoke test with
+both runs). Java code: fork `Hatim1709/abmt2026-projectcode`, branch `shuttle`, commit `b15646e` (on
+top of `c2dbac9`). Scripts and documents: team repository, branch `assignment3` (on top of Nelli's
+`main`), not yet merged into `main`. Every Piora step needs Hatim's OK.
 
 ## What changed in the Java code
 
@@ -122,10 +122,10 @@ cannot see whether the simulated vehicle is missed or full (see the leak noted u
 
 ## Before the first combined run (needs Hatim)
 
-1. Review this document and the diff of the fork (15 files changed and 18 new since `c2dbac9`, among them
-   the substitute trip, the waiting-rule check and the DMC cache class of 12 December).
-2. OK to commit and push the fork (branch `shuttle`), then build the jar on Piora and set `JAR` in
-   `piora_env.sh` (the jar of `c2dbac9` has none of the combined code).
+1. Done 12 December: the fork is pushed (`b15646e`, 15 files changed and 18 new since `c2dbac9`).
+2. Build the jar on Piora from `b15646e` (`git pull` on branch `shuttle`, then the build in
+   `piora_env.sh`) and set `JAR` there to `~/abmt/jars/switzerland-b15646e.jar` (the jar of `c2dbac9`
+   has none of the combined code).
 3. Copy `jobs/piora/` and `results/combined_inputs/` to Piora (`~/abmt/jobs`, `~/abmt/combined_inputs`).
    `combined_inputs` now holds the Le Locle fleets of 1-6, 8 and 10 vehicles (`lelocle/`), the vehicles
    by line class and the fixed network (`transit_vehicles_by_line.xml.gz`, `network_artificial_fixed.xml.gz`).
