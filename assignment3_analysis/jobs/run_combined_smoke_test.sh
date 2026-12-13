@@ -107,6 +107,22 @@ for mode in shuttle_edl shuttle_lelocle; do
   echo "$mode pooling file, last iteration: $(tail -n 1 "output_combined/drt_sharing_metrics_$mode.csv") (rides $rides)"
   [ "$total" = "$rides" ] || { echo "$mode: sharing file counts $total rides, customer stats $rides"; exit 1; }
 done
+# Time window from the request (13 December): every request's latest pick-up is the maximum wait after the
+# request, the same for all requests of one shuttle (before, it was counted from the planned departure).
+$PYTHON - output_combined/output_events.xml.gz <<'PY' || { echo "request windows not counted from the request"; exit 1; }
+import gzip, re, sys
+from collections import defaultdict
+waits = defaultdict(list)
+for line in gzip.open(sys.argv[1], "rt"):
+    if 'type="DrtRequest submitted"' in line:
+        a = dict(re.findall(r'(\w+)="([^"]*)"', line))
+        waits[a["mode"]].append(round(float(a["latestPickupTime"]) - float(a["time"]), 3))
+ok = bool(waits)
+for mode, w in sorted(waits.items()):
+    print(f"{mode}: {len(w)} requests, latest pick-up - request time from {min(w)} to {max(w)} s")
+    ok = ok and min(w) == max(w) > 0
+sys.exit(0 if ok else 1)
+PY
 # Rejected travellers go on with a substitute trip (decisions 1b, 1c): in the last iteration every rejection is
 # a substitute trip, or an abort counted as "aborted" (no route); no other shuttle abort before the end of the day
 echo "substitute trips per iteration (shuttle_substitutes.csv):"; cat output_combined/shuttle_substitutes.csv

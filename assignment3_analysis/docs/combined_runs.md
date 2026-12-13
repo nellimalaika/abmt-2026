@@ -6,11 +6,13 @@ prepares the runs for decisions 7–8.
 
 **State (12 December, 18:45): first batch done, collected and analysed** (jobs 103801-103807; outputs in
 `scenario_inputs/runs/comb_*`; analysis in `combined/results_first_batch.md`). **Second batch at the shared
-constant −2.25 ready** (3 runs, jar `438f7c3` with the pooled share per shuttle, built on Piora; dry run on
-Piora passed at 20:59); Hatim submits it. All
+constant −2.25 ran and is collected** (3 runs, jar `438f7c3`, jobs 103882-103884, all exit 0; first
+checks under "Second batch"). **13 December, night:** analysed (`combined/results_second_batch.md`); EDL's
+fleet-independent rejections traced to a time-window bug, fixed in the fork, commit `fdffb57` (pushed; 77 unit
+tests and the smoke test pass); the three combined runs need a rerun with Hatim's OK. All
 decisions of the second question round are built and tested locally (70 unit tests, smoke test with
-both runs). Java code: fork `Hatim1709/abmt2026-projectcode`, branch `shuttle`, commit `b15646e` (on
-top of `c2dbac9`). Scripts and documents: team repository, branch `assignment3` (on top of Nelli's
+both runs). Java code: fork `Hatim1709/abmt2026-projectcode`, branch `shuttle`, latest commit `fdffb57`
+(window fix; before it `438f7c3` and `b15646e`). Scripts and documents: team repository, branch `assignment3` (on top of Nelli's
 `main`), not yet merged into `main`. Every Piora step needs Hatim's OK.
 
 ## What changed in the Java code
@@ -30,6 +32,7 @@ All in `switzerland/src/main/java/org/eqasim/switzerland/ch_cmdp/` of the fork.
 | `mode_choice/SwissModeChoiceModule.java` (course code) | Zone registry and SBB distance table loaded once per run instead of once per route predictor (`@Singleton`; both are only read after loading, so no result changes). Without it the two-service smoke test ran out of memory. | – |
 | `shuttle/ShuttlePassengerEngine.java`, `ShuttleSubstituteTrip.java`, `ShuttleSubstitutes.java` (new, 12 Dec) | A rejected request no longer aborts the agent: the rest of the trip is routed again from the pickup stop (PT router, walking where nothing is better) and the day goes on; counts per iteration in `shuttle_substitutes.csv` | 12 Dec: 1b, 1c |
 | `shuttle/ShuttleSharingMetricsTracker.java` (new, 12 Dec evening, commit `438f7c3`), `ShuttleModule` | Pooled share per shuttle: DRT's sharing tracker counted every DRT mode's events, so both `drt_sharing_metrics_<mode>.csv` of the first batch held the rides of both shuttles; each shuttle mode now gets a tracker that counts only its own events. The combined pooled share was right (distinct vehicle ids); simulation unchanged | first batch, item 9.1 |
+| `shuttle/ShuttlePassengerEngine.java` (13 Dec, commit `fdffb57`) | Time window counted from the request: DRT 2025w33 copies the absolute latest pick-up and arrival computed when the leg was routed (planned departure); a traveller arriving late found a closed window and was rejected by any fleet. The engine moves the whole window to the actual request time, on a copy of the route. Test `TestShuttleRequestWindow`; the combined smoke test checks every request gets exactly the promised window | 5 (promise after booking); second batch, section 3 |
 | `shuttle/WaitRuleLeakCheck.java` (new, 12 Dec), `WaitRuleConfigGroup` (`fixBypassingPlans`), `WaitRuleModule` | Before every mobsim: selected plans breaking the waiting rule (kept from iteration 0 or from ReRoute) go through the mode choice once, from iteration 1 on; counts in `wait_rule_check.csv` | 12 Dec: 5 |
 
 Outside `switzerland/` (12 December):
@@ -215,6 +218,38 @@ batch's `comb_c-2.4_e2_l3` config, only the Le Locle fleet and the two shuttle c
 keep the base config's `lastIteration` 140; the job script sets 60 (`--config:controller.lastIteration`), as
 in the first batch, whose output config says 60. Would submit: e2_l1 and e4_l3 on piora7, e3_l2 on piora8,
 20 CPUs and 100 GB each.
+
+**Ran and collected (12 December).** Submitted by Hatim in the evening: jobs 103882-103884, all COMPLETED
+(exit 0), 2 h 09 min, 2 h 09 min and 2 h 18 min (iteration 122-132 s, replanning 25-26 s). Collected with
+`collect_outputs.sh` and copied to `scenario_inputs/runs/<run>`: 44 files and 109 MB each, checksums
+identical to Piora, the same file set as the first batch. First checks (shuttle statistics, means over
+iterations 41-60, last iteration in brackets; no trip-level analysis yet):
+
+| Run | EDL requests a day | EDL rejected | LL requests a day | LL rejected | Pooled, last iteration (EDL / LL) |
+|---|---|---|---|---|---|
+| `comb_c-2.25_e2_l1` | 84.6 | 6.6% (7) | 66.5 | 16.5% (11) | 24% / 56% |
+| `comb_c-2.25_e3_l2` | 83.8 | 5.4% (4) | 69.2 | 1.4% (1) | 24% / 58% |
+| `comb_c-2.25_e4_l3` | 83.0 | 5.4% (5) | 67.3 | 1.5% (1) | 18% / 55% |
+
+- **Pooled share per shuttle works:** the two sharing files differ, and each file's nTotal equals its
+  shuttle's rides in the last iteration (first batch: both files counted all rides of both shuttles).
+- **Demand as expected:** Entre-deux-Lacs 83-85 requests a day, 9.6-9.8 per 1,000 residents (8,650;
+  target 10). Le Locle 67-69 requests, rides 66-68 a day, about 0.24-0.25 of the 274 former line-342
+  boardings (Mokumflex 0.20); 1 vehicle gives 55.5 rides.
+- **Le Locle: 2 vehicles** (1.4%); 1 vehicle rejects 16.5%. With 2 and 3 vehicles the one rejection a day
+  in the 13:30 bin remains.
+- **Entre-deux-Lacs: no fleet meets the 4% rule.** 3 and 4 vehicles both reject about 4.5 requests a day
+  (5.4%); 2 vehicles reject 5.6 (6.6%). The fleet-independent rejections have doubled from about 2.2 a day
+  at −2.4. In the last iteration they fall in the 17:30 bin (3), 16:30 (1) and with 2 or 4 vehicles also
+  08:00 (1); every EDL substitute trip of the last iteration is a shuttle + train trip
+  (`shuttle_edl_feeder`). **Cause found (13 December):** their time window had closed before the request
+  (DRT counts it from the planned departure; these travellers arrive 1-3 h late, mostly after waiting for
+  a full line 96-736 bus). Fixed in commit `fdffb57`; see `combined/results_second_batch.md`, section 3.
+- **No shuttle aborts:** every abort is at 30:00, as in `comb_ref` (pt 1,174-1,176 against 1,175).
+  Rejections all became substitute trips (none `aborted`).
+- **Waiting rule:** the same 47 plans still break the rule in iteration 60 as in every earlier run.
+- Next: the trip-level analysis (`measures.py`, `winners_losers.py`, `costs.py`) against `comb_ref`, with
+  Hatim's OK.
 
 ## First combined batch (12 December, 13:45-16:07)
 
