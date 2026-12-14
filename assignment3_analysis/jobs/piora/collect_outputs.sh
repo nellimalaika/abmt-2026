@@ -11,7 +11,9 @@
 #   SHUTTLE   the shuttle module's statistics files and stopwatch.csv: totals per iteration, per hour, per stop or
 #             per vehicle, no person column (checked on the synthetic test run; agreed on 8 December 2026).
 #             The reference run has none of them. One set per shuttle mode: "shuttle" (Entre-deux-Lacs runs
-#             until 11 December), "shuttle_edl" and "shuttle_lelocle" (combined runs from 12 December).
+#             until 11 December), "shuttle_edl" and "shuttle_lelocle" (combined runs from 12 December),
+#             "shuttle_ntl108" (line 108 runs, line108_runs.sh, 13 December) and "shuttle_ntl" and
+#             "shuttle_cdf" (city potential run, city_runs.sh, 13 December).
 #             Also event_summary.csv (counts of aborted agents and rejected requests, run_simulation.sbatch)
 #             and the output transit schedule (decision 14: Le Locle's causes script needs it); no person data.
 #             From the combined runs on also shuttle_substitutes.csv (rejected travellers by outcome) and
@@ -36,7 +38,7 @@ BASELINE=(
   pt_link_volumes.csv.gz pt_passenger_counts.csv.gz output_counts.xml.gz
 )
 SHUTTLE=(stopwatch.csv event_summary.csv output_transitSchedule.xml.gz shuttle_substitutes.csv wait_rule_check.csv)
-for mode in shuttle shuttle_edl shuttle_lelocle; do
+for mode in shuttle shuttle_edl shuttle_lelocle shuttle_ntl108 shuttle_ntl shuttle_cdf; do
   SHUTTLE+=(
     drt_customer_stats_$mode.csv drt_vehicle_stats_$mode.csv drt_sharing_metrics_$mode.csv
     drt_detailed_distanceStats_$mode.csv output_vehicleDistanceStats_$mode.csv

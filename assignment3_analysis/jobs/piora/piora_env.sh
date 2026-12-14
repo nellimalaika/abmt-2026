@@ -24,8 +24,11 @@ export JAVA_HOME=/home/hatim1709/opt/jdk-21.0.13.1+2
 export MAVEN_HOME=/home/hatim1709/opt/apache-maven-3.10.2
 export PATH="$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH"
 
-JAR=/home/hatim1709/abmt/jars/switzerland-438f7c3.jar    # built 12 Dec 2026 from commit 438f7c3: pooled share per
-                                                         # shuttle (sharing tracker per DRT mode), else as b15646e.
+JAR=/home/hatim1709/abmt/jars/switzerland-fdffb57.jar    # built 13 Dec 2026 from commit fdffb57: request time
+                                                         # window counted from the request, else as 438f7c3.
+                                                         # Second batch (-2.25, jobs 103882-103884) used 438f7c3:
+                                                         # pooled share per shuttle (sharing tracker per DRT
+                                                         # mode), else as b15646e.
                                                          # First combined batch used b15646e (combined runs: two
                                                          # services, zone fares, waiting rule and its check,
                                                          # substitute trip after a rejection, DMC cache by time).

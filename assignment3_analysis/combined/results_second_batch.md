@@ -1,5 +1,9 @@
 # Second combined batch: results at the shared constant −2.25 (12–13 December)
 
+> **Superseded for fleets, rejections and costs by [results_rerun_window.md](results_rerun_window.md)**
+> (same runs with the time-window fix of section 3, 13 December): Entre-deux-Lacs now meets the 4% rule
+> with 2 vehicles (3.2%), Le Locle rejects nothing with 2. Demand and the trip findings stay as below.
+
 Three combined runs at the recalibrated shared constant −2.25, against the same reference `comb_ref` as the
 first batch ([results_first_batch.md](results_first_batch.md)). Jar `switzerland-438f7c3.jar`: the first
 batch's code plus the pooled share per shuttle. Jobs 103882–103884 (submitted by Hatim on 12 December),

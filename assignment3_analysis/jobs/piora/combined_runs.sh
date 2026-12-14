@@ -8,6 +8,9 @@
 #                                                     configs go to $SCENARIO/dry_run to be read, so the real
 #                                                     call afterwards can write them again
 #   bash combined_runs.sh 60 "ref c-2.4:2:4"          only the reference and one combined run
+#   NAME_SUFFIX=_w bash combined_runs.sh 60 "c-2.25:3:2"   the same run again under a new name
+#                                                     (comb_c-2.25_e3_l2_w), e.g. after a code fix; the
+#                                                     earlier run's config and outputs stay as they are
 #
 # Runs, each "c<constant>:<Entre-deux-Lacs vehicles>:<Le Locle vehicles>" or "ref":
 #   ref                  reference: original timetable (line 342 runs all day), no shuttle, waiting rule
@@ -54,6 +57,8 @@ source "${PIORA_ENV:-./piora_env.sh}"
 LAST=${1:-$LAST_ITERATION}
 RUNS_SPEC=${2:-"ref c-2.4:1:2 c-2.4:2:3 c-2.4:3:4 c-2.4:4:6 c-1.7:3:6 c-3.2:3:6"}
 DRY_RUN=${DRY_RUN:-0}
+NAME_SUFFIX=${NAME_SUFFIX:-}
+[[ "$NAME_SUFFIX" =~ ^[A-Za-z0-9_.-]*$ ]] || { echo "bad NAME_SUFFIX: $NAME_SUFFIX"; exit 1; }
 BASE_CONFIG=${BASE_CONFIG:-config_cloned.xml}
 LL_INPUTS=${LL_INPUTS:-/home/hatim1709/abmt/le_locle/inputs}
 COMBINED_INPUTS=${COMBINED_INPUTS:-/home/hatim1709/abmt/combined_inputs}
@@ -74,17 +79,17 @@ for f in transit_vehicles_by_line.xml.gz network_artificial_fixed.xml.gz; do
   [ -f "$COMBINED_INPUTS/$f" ] || { echo "missing: $COMBINED_INPUTS/$f (combined_setup/*.py)"; exit 1; }
 done
 
-NAMES=(); CONSTANTS=(); EDL=(); LL=()
+NAMES=(); KINDS=(); CONSTANTS=(); EDL=(); LL=()
 for spec in $RUNS_SPEC; do
   if [ "$spec" = ref ]; then
-    NAMES+=(comb_ref); CONSTANTS+=(""); EDL+=(""); LL+=("")
+    NAMES+=("comb_ref$NAME_SUFFIX"); KINDS+=(ref); CONSTANTS+=(""); EDL+=(""); LL+=("")
     continue
   fi
   IFS=: read -r c e l <<< "$spec"
   [ -n "$e" ] && [ -n "$l" ] && [ "${c:0:1}" = c ] || { echo "bad run: $spec (c<constant>:<edl>:<lelocle>)"; exit 1; }
   [ -f "$SCENARIO/shuttle/fleet_$e.xml" ] || { echo "missing: $SCENARIO/shuttle/fleet_$e.xml"; exit 1; }
   [ -f "$COMBINED_INPUTS/lelocle/fleet_$l.xml" ] || { echo "missing: $COMBINED_INPUTS/lelocle/fleet_$l.xml"; exit 1; }
-  NAMES+=("comb_${c}_e${e}_l${l}"); CONSTANTS+=("${c#c}"); EDL+=("$e"); LL+=("$l")
+  NAMES+=("comb_${c}_e${e}_l${l}$NAME_SUFFIX"); KINDS+=(combined); CONSTANTS+=("${c#c}"); EDL+=("$e"); LL+=("$l")
 done
 for name in "${NAMES[@]}"; do
   [ ! -e "$SCENARIO/config_$name.xml" ] || { echo "exists already, not overwritten: $SCENARIO/config_$name.xml"; exit 1; }
@@ -107,7 +112,7 @@ adapt() { (cd "$SCENARIO" && java -Xmx8g -cp "$JAR" $PKG.shuttle.RunAdaptConfigF
 for i in "${!NAMES[@]}"; do
   name=${NAMES[$i]}
   config="config_$name.xml"
-  if [ "$name" = comb_ref ]; then
+  if [ "${KINDS[$i]}" = ref ]; then
     adapt --input-config-path "$BASE_CONFIG" --output-config-path "$config" --shuttle false \
       --sample-size "$SAMPLE_SIZE" --wait-rule-min "$WAIT_RULE_MIN"
   else

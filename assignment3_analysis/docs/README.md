@@ -42,6 +42,8 @@ itself (7–9 December). How to recreate the results is in the [analysis README]
 | 10 Dec | [le_locle_review.md](le_locle_review.md) | Review (in German) of Nelli's Le Locle shuttle for line 342: checked numbers, open points, the change to 8 seats | Yes: until the two study areas are reconciled |
 | 11 Dec | [consolidation_nelli_hatim.md](consolidation_nelli_hatim.md) | Nelli's Le Locle work in full, side by side with Entre-deux-Lacs; what must be harmonised before one report; open questions for each side | Yes: until the two cases are merged |
 | 12 Dec | [combined_runs.md](combined_runs.md) | Both shuttles in one code base and one run: Java changes (services, zone-exact fares, waiting rule), tests, Piora job scripts, the run batch | Yes: until the combined runs are done |
+| 14 Dec | [uebergabe_chatgpt.md](uebergabe_chatgpt.md) | Handover (in German) of the whole state for a new ChatGPT chat: cases, results, limits, open decisions, slide corrections | Yes: until the report |
+| 14 Dec | [presentation_recap.md](presentation_recap.md) | Presentation of 15 December: recap of all work, the agreed storyline, slide draft (8 min), figures | Yes: for the talk |
 | 8–9 Dec | [task_start_from_baseline_outputs.md](task_start_from_baseline_outputs.md) | Brief for the chat that switched the runs to start from the baseline outputs; section 7 records what it changed | History: its results are in `shuttle_progress.md` (sections 5, 8 and 10) |
 
 `figures/` holds the figures of the three problem-analysis papers, made by `line_evaluation_plots.py`

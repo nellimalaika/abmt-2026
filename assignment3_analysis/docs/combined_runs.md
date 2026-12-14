@@ -9,7 +9,10 @@ prepares the runs for decisions 7–8.
 constant −2.25 ran and is collected** (3 runs, jar `438f7c3`, jobs 103882-103884, all exit 0; first
 checks under "Second batch"). **13 December, night:** analysed (`combined/results_second_batch.md`); EDL's
 fleet-independent rejections traced to a time-window bug, fixed in the fork, commit `fdffb57` (pushed; 77 unit
-tests and the smoke test pass); the three combined runs need a rerun with Hatim's OK. All
+tests and the smoke test pass). Jar `switzerland-fdffb57.jar` built on Piora (13 December, 12:08; same
+bytecode as the local build except lambda numbering), `piora_env.sh` points to it. **Rerun with the fix ran and is analysed**
+(jobs 103990-103992, `comb_c-2.25_*_w`, `combined/results_rerun_window.md`): by the 4% rule Entre-deux-Lacs
+needs 2 vehicles (3.2% rejected) and Le Locle 2 (0%). All
 decisions of the second question round are built and tested locally (70 unit tests, smoke test with
 both runs). Java code: fork `Hatim1709/abmt2026-projectcode`, branch `shuttle`, latest commit `fdffb57`
 (window fix; before it `438f7c3` and `b15646e`). Scripts and documents: team repository, branch `assignment3` (on top of Nelli's
@@ -250,6 +253,82 @@ iterations 41-60, last iteration in brackets; no trip-level analysis yet):
 - **Waiting rule:** the same 47 plans still break the rule in iteration 60 as in every earlier run.
 - Next: the trip-level analysis (`measures.py`, `winners_losers.py`, `costs.py`) against `comb_ref`, with
   Hatim's OK.
+
+**Rerun with the window fix (13 December): ran, collected and analysed.** Jobs 103990
+(`comb_c-2.25_e2_l1_w`, piora7), 103991 (`_e3_l2_w`, piora8) and 103992 (`_e4_l3_w`, piora7), started
+13:09; all three Java processes run `switzerland-fdffb57.jar`. Jar `switzerland-fdffb57.jar`.
+`combined_runs.sh` takes `NAME_SUFFIX` (letters, digits, `_.-`), so the same runs can run again under new
+names; the reference branch now goes by a run kind, not by the name. Dry run on Piora (12:29):
+`DRY_RUN=1 NAME_SUFFIX=_w bash combined_runs.sh 60 "c-2.25:2:1 c-2.25:3:2 c-2.25:4:3"` → exit 0,
+`comb_c-2.25_e2_l1_w`, `_e3_l2_w`, `_e4_l3_w`; every input exists, and each config is byte-identical to the
+second batch's, so only the jar differs. Would submit e2_l1_w and e4_l3_w on piora7, e3_l2_w on piora8 (both
+idle); `/scratch` 679 GB free (91% used), a run takes about 3.3 GB. `comb_ref` stays the reference.
+All COMPLETED (exit 0), 2 h 09, 2 h 07 and 2 h 17 min; logs: the benign freight ERROR and, in `e3_l2_w` and
+`e4_l3_w`, DRT's note that Le Locle's per-time-bin rejection file was not written (no Le Locle rejection in
+the last iteration, as in `comb_c-3.2_e3_l6`). Collected to `scenario_inputs/runs/<run>`: 109 MB each,
+checksums identical to Piora. Every accepted request in iteration 60 has exactly the promised window
+(900 s EDL, 600 s LL). Results: `combined/results_rerun_window.md`.
+
+**Main run with 2 + 2 vehicles (13 December): ran, collected and analysed** (job 104016, piora7, started
+16:18, Java runs `switzerland-fdffb57.jar`; COMPLETED exit 0, 2 h 09 min; same benign ERROR lines as the
+reruns; collected 43 files, 109 MB, checksums identical to Piora; results in `combined/results_rerun_window.md`,
+section 6). The fleet rule picks 2 vehicles
+in each area, but those sit in two runs (`e2_l1_w`, `e3_l2_w`). One run with exactly 2 + 2 gives a single
+main case. Dry run on Piora (15:57): `DRY_RUN=1 NAME_SUFFIX=_w bash combined_runs.sh 60 "c-2.25:2:2"` → exit
+0, `comb_c-2.25_e2_l2_w` on piora7; every input exists; the config differs from `e2_l1_w`'s only in the Le
+Locle fleet and from `e3_l2_w`'s only in the Entre-deux-Lacs fleet. Queue empty, `/scratch` 723 GB free.
+
+**Line 108 runs (Nelli's request, `docs/line108_run.md`; 13 December): ran and collected** (jobs
+104054 `_n1` piora7, 104055 `_n2` piora8, 104056 `_n3` piora7; started 18:18; Java runs
+`switzerland-fdffb57.jar`). All COMPLETED (exit 0), 2 h 27, 2 h 16 and 2 h 18 min; logs: the benign freight
+ERROR and DRT's note on unwritten per-time-bin rejection files (Le Locle in all three, line 108 in `_n3`: no
+rejection in the last iteration). Collected with Hatim's OK to `scenario_inputs/runs/<run>`: 54, 54 and 53
+files, 110 MB each, checksums identical to Piora; compared with `e2_l2_w` only line 108's shuttle statistics
+files are added. Handed to Nelli's session for the analysis.
+
+**City potential run (Nelli's request, `docs/city_potential_run.md`; 13 December): ran and collected**
+(job 104057, submitted by Hatim, piora7, 13 December 22:02 to 14 December 03:15, COMPLETED exit 0, 5 h 14 min,
+about twice the other runs; 60 iterations; log: the benign freight ERROR and Le Locle's unwritten per-time-bin
+rejection file; jar by `piora_env.sh` `fdffb57`, the process could no longer be checked). Collected with
+Hatim's OK on 14 December to `scenario_inputs/runs/comb_c-2.25_e2_l2_ntl12_cdf12`: 65 files, 110 MB, checksums
+identical to Piora; compared with `e2_l2_w` only the two city shuttles' statistics files are added (11 each).
+Handed to Nelli's session for the analysis. **Analysed** there (`combined/results_cities.md`, 14 December): Neuchatel 698 and La
+Chaux-de-Fonds 623 requests a day (24 and 21 per 1,000 residents), 10.1% and 7.4% rejected with 12 vehicles.
+In the same run Entre-deux-Lacs has 78.6 requests a day against 83.9 in `e2_l2_w` (Le Locle 66.4 against
+65.5); not explained yet, so the two areas are not fully independent of the city shuttles.
+
+**Le Locle with its own constant (Nelli's request, `docs/lelocle_constant_run.md`; 14 December): submitted
+by Hatim at 12:02** (jobs 104077 `_l4c-1.3_w` piora7 and 104078 `_l5c-1.3_w` piora8: COMPLETED exit 0 at
+14:10, 2 h 08 min; 104079 `_l6c-1.3_w` piora7: COMPLETED exit 0 at 14:20, 2 h 18 min; logs: only the benign
+ERROR lines). Collected with Hatim's OK (14 December) to `scenario_inputs/runs/<run>`: 44, 43 and 43 files,
+110 MB each, checksums identical to Piora; same files as `e2_l2_w`, plus Le Locle's per-time-bin rejection
+file in `_l4c-1.3_w` (Le Locle rejected requests with 4 vehicles). Handed to Nelli's session for the analysis. Le Locle at −1.3 with 4, 5 or 6 vehicles, Entre-deux-Lacs at −2.25 with 2,
+everything else as the main run: `comb_e2c-2.25_l4c-1.3_w`, `_l5c-1.3_w`, `_l6c-1.3_w`. A sensitivity
+reading next to the main case (Mokumflex's 0.20 read as the share of former riders), not a recalibration:
+the constant raises the shuttle's appeal for everyone in Le Locle, while 150 of the 263 former riders also
+use another line and cannot reach the shuttle (no shuttle + bus in the model). Copied with Hatim's OK:
+`lelocle_constant_runs.sh` → `~/abmt/jobs/` (checksum equal). Dry run (12:01): exit 0, l4 and l6 on piora7,
+l5 on piora8, every input exists. Against the main run `e2_l2_w` the config differs in two lines only: Le
+Locle's fleet file and the `alpha_u` of the service block `lelocle` (−1.3); the block `edl` keeps −2.25
+(checked by block name; the name follows `alpha_u` in the block). To submit:
+`cd ~/abmt/jobs && bash lelocle_constant_runs.sh`. One run `comb_c-2.25_e2_l2_ntl12_cdf12`: the main run plus add-on shuttles in Neuchatel
+(`shuttle_ntl`, 197 stops) and La Chaux-de-Fonds (`shuttle_cdf`, 234 stops), 12 vehicles each, no bus line
+removed in the two cities. Copied to Piora with Hatim's OK: `city_ntl_09_15/`, `city_cdf_09_15/` →
+`~/abmt/town_line_inputs/`, `city_runs.sh` and `collect_outputs.sh` (now also `shuttle_ntl`, `shuttle_cdf`) →
+`~/abmt/jobs/`; the previous `collect_outputs.sh` is kept as `collect_outputs.sh.before_city`; checksums
+equal. Dry run (21:25): `DRY_RUN=1 bash city_runs.sh` → exit 0, piora7, every input exists, eight shuttle
+modes, fleets 2 / 2 / 12 / 12. Against the main run `e2_l2_w` only the cached modes change (the two city
+shuttles added); the rest are the two added service blocks, the timetable is the same. To submit:
+`cd ~/abmt/jobs && bash city_runs.sh`. Analysis in Nelli's session. Copied to Piora with Hatim's OK: `results/town_line_inputs/` → `~/abmt/town_line_inputs/`,
+`line108_runs.sh` and `collect_outputs.sh` (now with `shuttle_ntl108`) → `~/abmt/jobs/`; the previous
+`collect_outputs.sh` is kept as `collect_outputs.sh.before_line108`; checksums equal on both sides. Dry run
+(18:12): `DRY_RUN=1 bash line108_runs.sh` → exit 0, `comb_c-2.25_e2_l2_n1/_n2/_n3` (n1 and n3 on piora7, n2
+on piora8), every input exists, five shuttle modes in each config. The configs differ from each other only
+in line 108's fleet, and from the main run `e2_l2_w` only in the timetable (also without line 108's 72 runs),
+the cached modes (`shuttle_ntl108` added) and the added blocks of the third service: the Entre-deux-Lacs and
+Le Locle parts are identical. Submitted with `bash line108_runs.sh`. **Collected and analysed in Nelli's session** (Hatim, 13 December),
+including the third service entry (`ntl108`) in `combined/common.py`; compare each run with `comb_ref` and,
+for line 108 alone, with the main run `comb_c-2.25_e2_l2_w`.
 
 ## First combined batch (12 December, 13:45-16:07)
 
