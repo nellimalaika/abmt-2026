@@ -17,6 +17,10 @@ See [the analysis README](assignment2_analysis/README.md) for the full methods, 
 
 The code uses existing simulation outputs. It does not start a MATSim simulation.
 
+## Assignment 3: on-demand shuttles in Neuchâtel
+
+The code, job scripts and write-ups for the final project are in [`assignment3_analysis/`](assignment3_analysis/README.md). Two on-demand shuttles (DRT) are simulated with the course's eqasim model: Entre-deux-Lacs, and Le Locle in place of part of bus line 342. The simulation code is on branch `shuttle` of [Hatim1709/abmt2026-projectcode](https://github.com/Hatim1709/abmt2026-projectcode/tree/shuttle). The combined runs, with both shuttles in one run, are described in [`assignment3_analysis/docs/combined_runs.md`](assignment3_analysis/docs/combined_runs.md). As in Assignment 2, input data and generated results stay local.
+
 ## Local folder structure
 
 Keep restricted inputs outside the Git repository:
