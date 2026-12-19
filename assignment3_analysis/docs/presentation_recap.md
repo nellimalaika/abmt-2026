@@ -170,3 +170,89 @@ Hatim's verdict: the technique works and all three layouts are fine, but a minib
 insightful. Animations in the talk must each show one finding. Limits: vehicle paths between stops are
 straight lines (the routes are not in the copied outputs), and rejected requests are shown without saying
 what the person did instead.
+
+### Animations for the talk
+
+Candidates (14 December): the 263 trips (slide 7), the wait for the next bus at the village stops through a
+day with and without the shuttle (slide 4), the two minibuses' day as lanes (slide 5), Le Locle's saving
+covering the village shuttle (slide 8); also a big bus with 3 riders on line 342 (slide 6), a calibration
+slider (slide 3), canton map layers (slide 1). Hatim chose the 263 trips.
+
+- **Slide 7, done:** `presentation/lelocle_trips_scene.py`, scene `LeLocleTrips`, 18 s, output
+  `results/presentation/lelocle_263_trips.mp4`. It reads only the counts of the "lost their bus" group from
+  `combined/results/main_e2_l2_w/winners_losers/winners_losers.csv` (and checks that they add up to 263). One
+  dot per trip leaves line 342, lands in its new mode (other bus lines 114, car or lift 96, walk 26, shuttle 20,
+  line 342 later run 7), turns green / grey / red for faster / same / slower (2 min threshold) and the mean
+  change appears; the summary is 132 faster, 47 same, 84 slower, 0 stranded, and the shuttle box is
+  highlighted.
+- **Slide 4, done:** `presentation/edl_wait_data.py` (writes `results/presentation/edl_wait.json`) and
+  `presentation/edl_wait_scene.py`, scene `EdlWait`, 22 s, output
+  `results/presentation/edl_wait_next_departure.mp4`. The 28 existing shuttle stops, matched to the
+  scenario timetable's stop points by name within 400 m (all 28 found; two are ferry piers). For every minute
+  from 05:00 to 00:30, the minutes until the next departure, bus or train, in any direction (boarding calls
+  only). Classes: 15 min or less, 15 to 60 min, over an hour. Then the shuttle: every stop at most 15 min and
+  the 5 new stops. Findings shown: at 12:00, 5 stops wait over an hour; at 16 of the 26 bus stops the last
+  departure is between 18:10 and 19:51 and the next one only the following morning (at 21:00, 25 of 28 stops
+  wait over an hour); the two ferry piers have their last boat around 15:00.
+- **Slide 5, done:** `presentation/edl_fleet_scene.py`, scene `EdlFleet`, 20 s, output
+  `results/presentation/edl_fleet_day.mp4`. Reads the main run's fleet-level
+  `output_occupancy_time_profiles_shuttle_edl.txt` (5-min bins, last iteration) and
+  `drt_vehicle_stats_shuttle_edl.csv`, plus the request times from `edl_anim.json`. Findings (05:00–00:30, share
+  of the two minibuses' time): idle 65%, driving empty or relocating 21%, riders aboard 14% (2 or more riders
+  1.2%); 55% of the km are driven empty; 3 of 82 requests rejected (08:22, 18:21, 18:24). The two evening
+  rejections were both at Cornaux. At the time, one minibus had a rider aboard; the other had stood idle since
+  18:17, 6.4 km away (straight line), with no relocation in between (profile: STAY = 1.0 in the 18:20 bin).
+  Since an idle vehicle can always be inserted unless a time limit is broken, the binding limit was the
+  15-min maximum wait: the rejections come from distance, not from fleet size. The scene checks this story
+  against the profile and stops if it does not hold. The DRT rejections file was not opened.
+- **To reconcile:** by this measure (any direction, no gap over 60 min between 06:00 and 20:00) 7 of the 28
+  stops are served hourly; the slide draft says 5 of 28 (different source and definition). The slide must
+  use one of them and say which.
+
+## 5. Group deck with the clips (14 December, evening)
+
+Hatim's deck from Downloads (Nelli's version with his edits, 22:38) is the base; it stays unchanged. The copy
+is `presentation/slides/ABMT_Gruppe1_Praesentation_clips.pptx` (17 slides, clips embedded, 3.3 MB). It was
+not presented and is kept only locally, not in the repository (decided 19 December); the presented deck is in
+section 6.
+
+| Slide | Change |
+|---|---|
+| 2 Task and region | Line under the map: "Too many buses: 18% of the vehicle-hours carry 3% of the passenger-km" / "Too few buses: 16,540 residents (12%) have no official quality class at home" |
+| 3 new | "On-demand shuttles: what works": real services (Colditz 600 m, feeders last, ≈ 10 per 1,000) against our shuttles (500 m, + train, −2.25). Sources: Viergutz & Schmidt 2019, Currie & Fournier 2020, EBuxi 2019/20, Schlenther & Nagel 2025 |
+| 9 new | "Fill: the stop is near, the bus is not": wait clip, plays on the next click (22 s) |
+| 12 What the two cases tell us | Cost card: "Its two minibuses stand idle 65% of the time." |
+| 14 new (first backup) | "Backup: two minibuses through a day": fleet clip, plays on click (20 s) |
+| all | Slide numbers renumbered; every Morph parking copy rebuilt from the visible original |
+
+Decisions and findings:
+- The 263-trips clip is not used: the deck's native bars show the same thing, and slide 8 adds the car callout.
+- The cost question "Can the money saved by replacing pay for filling?" was not visible anywhere. It survived
+  only in hidden parking copies, so there was no contradiction to settle.
+- The old parking copies carried stale text on slides 3, 8, 9, 11 and 14 (e.g. "Limits and take-aways"). That
+  text showed briefly while the slide panned. Rebuilding the parking fixed it; the 10 leftover objects of the
+  deleted cost slide are gone too.
+- Clips: cropped below their own title, scaled to 89% and padded to a full 1920×1080 frame, so the slide title
+  sits on top and no video edge shows. A clip placed as a smaller box showed a faint frame (1–2 colour levels
+  off after H.264).
+- Scripts: `presentation/slides/clips_for_deck.sh` (ffmpeg), `add_clips_to_deck.py` (python-pptx),
+  `add_clips_finish.ps1` (PowerPoint: play on click, save, export). Paths point to the scratchpad.
+
+Not checked: Morph and video playback in the slide show itself (PowerPoint accepted the file, validate.py
+passes, the slides were exported as images). Open: speaker notes of slide 13 do not yet mention the fleet backup.
+
+## 6. Presented deck (15 December)
+
+`presentation/slides/Neuchatel_DRT_presented.pptx` is the deck we presented and uploaded (from Hatim's
+Downloads, `Neuchatel_DRT_Blue_upload.pptx`, saved 15 December 18:58). It has 26 slides: 18 shown and 8 hidden
+backups (request insertion, former bus riders, feeder switchers, the 263 trips, feeder performance, the
+constant −1.3 case, the share of slack used). The speaker notes carry the sources. Only the editor name in
+the file properties was set to "Group 1" before committing.
+
+Checked on 19 December: the result numbers on the slides match the main run `comb_c-2.25_e2_l2_w`
+(`combined/results_rerun_window.md`, section 6) and the Le Locle constant run. For the report:
+- Slide 18 (open questions) asks about bus transfers in Le Locle and volunteer drivers for both areas; its
+  speaker notes still ask the earlier Entre-deux-Lacs question (extra travel time for independence).
+- Slide 3 (82 lines, 1,378 time windows, 103 candidates) still lacks a reproducible source in the repository
+  (`consolidation_nelli_hatim.md`, open question 5).
+- Slide 17 uses 500 m; the Entre-deux-Lacs walking limit in the model is 550 m.
